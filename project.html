@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RupeePro | Elite Expense Tracker</title>
+    <style>
+        /* Modern Design System */
+        :root {
+            --accent: #fbbf24; /* Golden Yellow */
+            --accent-hover: #f59e0b;
+            --primary-bg: #0f172a; /* Deep Navy */
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-gradient: linear-gradient(145deg, #1e293b, #0f172a);
+            --success: #10b981;
+            --danger: #f43f5e;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--primary-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(251, 191, 36, 0.1) 0px, transparent 50%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Main Glass Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h2 {
+            font-size: 1.8rem;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Balance Section */
+        .main-balance {
+            text-align: center;
+            padding: 20px;
+            background: var(--card-gradient);
+            border-radius: 24px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            box-shadow: inset 0 0 20px rgba(251, 191, 36, 0.05);
+        }
+
+        .main-balance h4 {
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .main-balance h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .stat-box {
+            padding: 15px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-box small { color: var(--text-dim); display: block; margin-bottom: 5px; font-size: 0.7rem; }
+        .stat-box p { font-size: 1.1rem; font-weight: 700; }
+        .plus { color: var(--success); }
+        .minus { color: var(--danger); }
+
+        /* Form Styling */
+        .transaction-form {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; color: var(--text-dim); font-size: 0.8rem; margin-bottom: 5px; margin-left: 5px;}
+        
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: var(--primary-bg);
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .add-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(251, 191, 36, 0.2);
+        }
+
+        /* History List */
+        .history-title {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .history-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin-left: 10px;
+        }
+
+        #list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .item {
+            background: rgba(255,255,255,0.02);
+            padding: 12px 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-left: 4px solid #475569;
+            transition: 0.3s;
+        }
+
+        .item:hover { background: rgba(255,255,255,0.05); }
+        .item.income { border-left-color: var(--success); }
+        .item.expense { border-left-color: var(--danger); }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .item:hover .delete-btn { opacity: 1; }
+
+        /* Custom Scrollbar */
+        #list::-webkit-scrollbar { width: 5px; }
+        #list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h2>RUPEEPRO</h2>
+        <p style="color: var(--text-dim); font-size: 0.8rem;">ELEVATE YOUR FINANCE</p>
+    </header>
+
+    <div class="main-balance">
+        <h4>Available Funds</h4>
+        <h1 id="balance">₹0</h1>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <small>INCOME</small>
+            <p id="money-plus" class="plus">+₹0</p>
+        </div>
+        <div class="stat-box">
+            <small>EXPENSES</small>
+            <p id="money-minus" class="minus">-₹0</p>
+        </div>
+    </div>
+
+    <form id="form" class="transaction-form">
+        <div class="input-group">
+            <label>Label</label>
+            <input type="text" id="text" placeholder="e.g. Dividend, Grocery" required>
+        </div>
+        <div class="input-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="amount" placeholder="-500 or 1500" required>
+        </div>
+        <button class="add-btn">Add Transaction</button>
+    </form>
+
+    <div class="history-title">RECENT ACTIVITY</div>
+    <ul id="list">
+        </ul>
+</div>
+
+<script>
+    const balance = document.getElementById('balance');
+    const money_plus = document.getElementById('money-plus');
+    const money_minus = document.getElementById('money-minus');
+    const list = document.getElementById('list');
+    const form = document.getElementById('form');
+    const text = document.getElementById('text');
+    const amount = document.getElementById('amount');
+
+    const localStorageTransactions = JSON.parse(localStorage.getItem('transactions'));
+    let transactions = localStorage.getItem('transactions') !== null ? localStorageTransactions : [];
+
+    const formatRupee = (num) => {
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            maximumFractionDigits: 0
+        }).format(num);
+    };
+
+    function addTransaction(e) {
+        e.preventDefault();
+        const transaction = {
+            id: Math.floor(Math.random() * 10000000),
+            text: text.value,
+            amount: +amount.value
+        };
+
+        transactions.push(transaction);
+        updateDOM();
+        updateValues();
+        updateLS();
+        
+        text.value = '';
+        amount.value = '';
+    }
+
+    function removeTransaction(id) {
+        transactions = transactions.filter(t => t.id !== id);
+        updateLS();
+        init();
+    }
+
+    function updateValues() {
+        const amounts = transactions.map(t => t.amount);
+        const total = amounts.reduce((acc, item) => (acc += item), 0);
+        const income = amounts.filter(item => item > 0).reduce((acc, item) => (acc += item), 0);
+        const expense = amounts.filter(item => item < 0).reduce((acc, item) => (acc += item), 0) * -1;
+
+        balance.innerText = formatRupee(total);
+        money_plus.innerText = `+${formatRupee(income)}`;
+        money_minus.innerText = `-${formatRupee(expense)}`;
+    }
+
+    function updateDOM() {
+        list.innerHTML = '';
+        transactions.slice().reverse().forEach(t => {
+            const item = document.createElement('li');
+            item.classList.add('item');
+            item.classList.add(t.amount < 0 ? 'expense' : 'income');
+            
+            item.innerHTML = `
+                <div>
+                    <span style="display:block; font-weight:600">${t.text}</span>
+                    <small style="color:var(--text-dim); font-size:0.65rem">${new Date().toLocaleDateString()}</small>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px">
+                    <span style="font-weight:700">${formatRupee(t.amount)}</span>
+                    <button class="delete-btn" onclick="removeTransaction(${t.id})">&times;</button>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function updateLS() {
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+    }
+
+    function init() {
+        updateDOM();
+        updateValues();
+    }
+
+    init();
+    form.addEventListener('submit', addTransaction);
+</script>
+
+</body>
+</html>
